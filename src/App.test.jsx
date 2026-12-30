@@ -1,8 +1,9 @@
+import { it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 
-jest.mock('react-ga');
+vi.mock('react-ga');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
