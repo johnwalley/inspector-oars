@@ -1,6 +1,6 @@
 import React from "react";
 import styled from "styled-components";
-import posed, { PoseGroup } from "react-pose";
+import { motion, AnimatePresence } from "motion/react";
 import { Blade } from "react-rowing-blades";
 
 const BladeContainer = styled.ul`
@@ -14,34 +14,40 @@ const BladeContainer = styled.ul`
   max-width: 90vw;
   padding: 0px;
   margin: 8px 0px 0px 0px;
+  position: relative;
 `;
 
-const Item = posed.li({
-  pressable: true,
-  normal: { filter: "grayscale(0%) blur(0px)", scale: 1 },
-  correct: { filter: "grayscale(0%) blur(0px)", scale: 1.6 },
-  wrong: { filter: "grayscale(100%) blur(10px)", scale: 1 },
-  init: { scale: 1 },
-  press: { scale: 1.2 },
-  preEnter: {
-    y: 40,
-    opacity: 0,
-  },
-  enter: {
+const enterTransition = {
+  y: { type: "spring", stiffness: 1000, damping: 15 },
+  default: { duration: 0.1 },
+};
+
+const itemVariants = {
+  preEnter: { y: 40, opacity: 0 },
+  normal: {
     y: 0,
     opacity: 1,
-    transition: {
-      y: { type: "spring", stiffness: 1000, damping: 15 },
-      default: { duration: 100 },
-    },
+    filter: "grayscale(0%) blur(0px)",
+    scale: 1,
+    transition: enterTransition,
   },
-  exit: {
-    y: -40,
-    opacity: 0,
+  correct: {
+    y: 0,
+    opacity: 1,
+    filter: "grayscale(0%) blur(0px)",
+    scale: 1.6,
   },
-});
+  wrong: {
+    y: 0,
+    opacity: 1,
+    filter: "grayscale(100%) blur(10px)",
+    scale: 1,
+  },
+  press: { scale: 1.2 },
+  exit: { y: -40, opacity: 0 },
+};
 
-const StyledItem = styled(Item)`
+const StyledItem = styled(motion.li)`
   display: block;
   width: 18vw;
   margin: 10px 10px 0px 0px;
@@ -65,19 +71,24 @@ const BladesContainer = ({
   animated = false,
 }) => (
   <BladeContainer>
-    <PoseGroup preEnterPose="preEnter">
+    <AnimatePresence initial={false} mode="popLayout">
       {items.map((id, i) => (
         <StyledItem
           key={animated ? Math.floor(Math.random() * 1000000) : i}
           onClick={() => onClick(id)}
-          pose={
+          layout
+          variants={itemVariants}
+          initial="preEnter"
+          animate={
             correct === null ? "normal" : correct === id ? "correct" : "wrong"
           }
+          whileTap="press"
+          exit="exit"
         >
           <StyledBlade club={id} />
         </StyledItem>
       ))}
-    </PoseGroup>
+    </AnimatePresence>
   </BladeContainer>
 );
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ReactGA from "react-ga";
-import posed, { PoseGroup } from "react-pose";
-import { FacebookShareButton, FacebookIcon } from "react-share";
+import { motion, AnimatePresence } from "motion/react";
+import { FacebookShareButton, FacebookLegacyIcon } from "react-share";
 import styled from "styled-components";
 import { clubs, shortNames } from "react-rowing-blades";
 import shuffle from "./shuffle";
@@ -31,7 +31,7 @@ const Button = styled.button`
   border-radius: 0.25rem;
   padding: 8px 18px;
   margin: 8px;
-  background-color: ${(props) => props.color};
+  background-color: ${(props) => props.$color};
   border-color: #000000;
   color: white;
   cursor: pointer;
@@ -52,22 +52,16 @@ const Main = styled.main`
   align-items: center;
 `;
 
-const PosedButton = posed(Button)({
-  hoverable: true,
-  pressable: true,
-  init: {
-    scale: 1,
-    boxShadow: "0px 0px 0px rgba(0,0,0,0)",
-  },
-  hover: {
-    scale: 1.1,
-    boxShadow: "0px 5px 10px rgba(0,0,0,0.2)",
-  },
-  press: {
-    scale: 0.9,
-    boxShadow: "0px 2px 5px rgba(0,0,0,0.1)",
-  },
-});
+const MotionButton = motion.create(Button);
+
+const PosedButton = (props) => (
+  <MotionButton
+    initial={{ scale: 1, boxShadow: "0px 0px 0px rgba(0,0,0,0)" }}
+    whileHover={{ scale: 1.1, boxShadow: "0px 5px 10px rgba(0,0,0,0.2)" }}
+    whileTap={{ scale: 0.9, boxShadow: "0px 2px 5px rgba(0,0,0,0.1)" }}
+    {...props}
+  />
+);
 
 const Title = styled.h1`
   font-family: "Pacifico", cursive;
@@ -83,28 +77,29 @@ const Title = styled.h1`
 `;
 
 const Counter = styled.p`
-  font-size: ${(props) => `calc(${props.small ? "12px" : "20px"} + 1.5vw)`};
+  font-size: ${(props) => `calc(${props.$small ? "12px" : "20px"} + 1.5vw)`};
   font-weight: bold;
   margin: 0;
   margin-bottom: 10px;
 `;
 
-const PosedResult = posed(Result)({
+const MotionResult = motion.create(Result);
+
+const resultVariants = {
   enter: {
     y: 0,
     opacity: 1,
-    delay: 0,
     transition: {
       y: { type: "spring", stiffness: 1000, damping: 15 },
-      default: { duration: 300 },
+      default: { duration: 0.3 },
     },
   },
   exit: {
     y: 200,
     opacity: 0,
-    transition: { duration: 150 },
+    transition: { duration: 0.15 },
   },
-});
+};
 
 const deal = (arr, selected, n) => {
   const forbidden = [selected];
@@ -210,13 +205,13 @@ function App() {
             Do you think you can identify all these rowing club blades? Take the
             Inspector Oars quiz to find out!
           </Intro>
-          <PosedButton onClick={() => handleStart("cambridge")} color="#a3C1ad">
+          <PosedButton onClick={() => handleStart("cambridge")} $color="#a3C1ad">
             Start Cambridge Edition
           </PosedButton>
-          <PosedButton onClick={() => handleStart("oxford")} color="#002147">
+          <PosedButton onClick={() => handleStart("oxford")} $color="#002147">
             Start Oxford Edition
           </PosedButton>
-          <PosedButton onClick={() => handleStart("uk")} color="#001f7e">
+          <PosedButton onClick={() => handleStart("uk")} $color="#001f7e">
             Start UK Edition
           </PosedButton>
         </div>
@@ -226,18 +221,26 @@ function App() {
       content = (
         <React.Fragment>
           <Question content={shortNames[category][questions[counter]]} />
-          <PoseGroup>
+          <AnimatePresence>
             {result && (
-              <PosedResult key="result" className="result" result={result} />
+              <MotionResult
+                key="result"
+                className="result"
+                result={result}
+                variants={resultVariants}
+                initial="exit"
+                animate="enter"
+                exit="exit"
+              />
             )}
-          </PoseGroup>
+          </AnimatePresence>
           <BladesContainer
             items={items}
             correct={result && questions[counter]}
             onClick={handleClick}
           />
           <Counter>Score: {correct}</Counter>
-          <Counter small>
+          <Counter $small>
             Question: {counter + 1} / {numQuestions}
           </Counter>
         </React.Fragment>
@@ -250,16 +253,11 @@ function App() {
             Your score: {correct}/{numQuestions}
           </p>
           <Rating correct={correct} total={numQuestions} />
-          <PosedButton onClick={handleRestart} color="#28a745">
+          <PosedButton onClick={handleRestart} $color="#28a745">
             Play again
           </PosedButton>
-          <StyledFacebookShareButton
-            url="https://www.inspectoroars.co.uk"
-            quote={`I correctly identified ${correct} out of ${numQuestions} ${
-              category.charAt(0).toUpperCase() + category.slice(1)
-            } college rowing blades`}
-          >
-            <FacebookIcon size={64} />
+          <StyledFacebookShareButton url="https://www.inspectoroars.co.uk">
+            <FacebookLegacyIcon size={64} />
           </StyledFacebookShareButton>
         </React.Fragment>
       );
